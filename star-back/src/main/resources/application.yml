@@ -1,1 +1,15 @@
-
+spring:
+  security:
+    jwt:
+      key: skystar
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/skystar
+    username: YE
+    password: 220022ws
+  data:
+    redis:
+      port: 6379
+      password:
+      database: 0
+      host: localhost

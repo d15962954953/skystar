@@ -1,195 +1,191 @@
-<template>
-  <section class="main">
-    <div class="logo text-center">
-      <h1> <a href="#" @click.prevent>欢迎来到天星教务！</a></h1>
-    </div>
-    <div class="content-w3ls text-center">
-      <img src="../../assets/images/admin1.png" alt="Admin" class="img-responsive">
-      <form @submit.prevent="handleSubmit">
-        <div class="wthree-field">
-          <input
-              v-model="formData.username"
-              type="text"
-              placeholder="Username"
-              required
-          >
-        </div>
-        <div class="wthree-field">
-          <input
-              v-model="formData.password"
-              :type="showPassword ? 'text' : 'password'"
-              placeholder="Password"
-          >
-        </div>
-        <div class="wthree-field">
-          <button type="submit" class="btn">登录</button>
-        </div>
-        <div>
-          <label class="role-option">
-            <input
-                type="radio"
-                name="role"
-                value="admin"
-                v-model="selectedRole"
-                class="role-radio"
-            >
-            <span class="role-text">管理员登录</span>
-          </label>
-        </div>
-        <div> <label class="role-option">
-          <input
-              type="radio"
-              name="role"
-              value="student"
-              v-model="selectedRole"
-              class="role-radio"
-          >
-          <span class="role-text">学生登录</span>
-        </label>
 
-        </div>
+<script setup>
+import {Check} from "@element-plus/icons-vue";
+import {login, takeRole} from "@/net/index.js";
+import {ref} from "vue";
+import {useRouter} from "vue-router";
+import {ElMessage} from "element-plus";
+
+const route = useRouter()
+const formData = ref({
+  username:'',
+  password:'',
+  remember:false,
+  role:''
+
+})
 
 
-        <div class="login-bottom">
-          <a href="#" @click.prevent="goToSignUp" class="">注册</a>
-        </div>
-      </form>
-    </div>
-    <div class="copyright">
+const form = ref(false)
+const handleLogin = () => {
+  login(formData.value.username, formData.value.password, formData.value.remember, (data)=>{
+   if(data.role==='1'){ route.push("/admin/index")
 
-    </div>
-  </section>
-</template>
+   }else {
+     ElMessage.info("这个页面还没有写")
+   }
+  },() => {
+    ElMessage.error("用户名或密码错误，请重新输入");
 
-<script>
-import { ref } from 'vue'
-
-// 原有变量
-const username = ref('')
-const password = ref('')
-const showPassword = ref(false)
-
-// 新增：存储选中的角色（admin/student，初始为空）
-const selectedRole = ref('')
-
-// 登录提交处理（修改：添加角色参数）
-const handleSubmit = () => {
-  // 构建提交数据，包含角色
-  const loginData = {
-    username: username.value,
-    password: password.value,
-    role: selectedRole.value  // 传给后端的角色字段
-  }
-
-  console.log('提交给后端的数据：', loginData)
-  // 实际项目中调用登录接口：
-  // axios.post('/api/login', loginData).then(res => { ... })
-
-  alert(`登录角色：${loginData.role}\n用户名：${loginData.username}`)
-}
-
-const goToSignUp = () => {
-  console.log('前往注册页面')
-  alert('注册页面待实现')
-}
-export default {
-  name: 'SignInForm',
-  data() {
-    return {
-      formData: {
-        username: '',
-        password: ''
-      },
-      showPassword: false
-    }
-  },
-  methods: {
-    handleSubmit() {
-      // 处理登录逻辑
-      console.log('登录表单提交:', this.formData)
-      // 这里可以添加实际的登录API调用
-    },
-    goToSignUp() {
-      // 跳转到注册页面的逻辑
-      console.log('跳转到注册页面')
-      // 实际项目中可以使用this.$router.push('/signup')
-    }
-  }
+  })
 }
 </script>
+<template>
+  <div class="page-container">
+    <section class="main">
+      <div class="logo text-center">
+        <h1><a href="#">天星教务管理</a></h1>
+      </div>
+      <div class="content-w3ls text-center">
+        <img src="@/assets/images/admin1.png" alt="" class="img-responsive">
+        <form>
+            <div class="wthree-field">
+              <input
+                  v-model="formData.username"
+                  type="text"
+                  placeholder="请输入用户名..."
+                  required
+              >
+            </div>
+            <div class="wthree-field">
+              <input
+                  v-model="formData.password"
+                  :type="form ? 'text' : 'password'"
+                  placeholder="请输入密码..."
+                  @mouseenter="form = true"
+                  @mouseleave="form = false"
+              >
+            </div>
+
+            <div class="wthree-field">
+              <button @click="handleLogin" class="btn" >登录</button>
+            </div>
+          <div class="login-options">
+            <div class="role-selector">
+              <input
+                  type="radio"
+                  id="role1"
+                  name="role"
+                  class="role-radio"
+                  v-model="formData.role"
+                  value="1"
+              >
+              <label for="role1" class="role-label">教师</label>
+              <input
+                  type="radio"
+                  id="role2"
+                  name="role"
+                  class="role-radio"
+                  v-model="formData.role"
+                  value="2"
+              >
+              <label for="role2" class="role-label">学生</label>
+              <input
+                  type="radio"
+                  id="role3"
+                  name="role"
+                  class="role-radio"
+                  v-model="formData.role"
+                  value="3"
+              >
+              <label for="role3" class="role-label">管理员</label>
+            </div>
+            <div class="custom-radio">
+              <!--
+                使用 checkbox 来模拟 radio 的行为，因为它可以被取消选中
+                v-model 绑定一个布尔值，控制其选中状态
+              -->
+              <input
+                  type="checkbox"
+                  id="customRadio"
+                  class="custom-radio__input"
+                  v-model="formData.remember"
+              >
+              <label  for="customRadio" class="custom-radio__label">
+                记住我
+              </label>
+            </div>
+          </div>
+            <div class="login-bottom">
+              <a href="#url" class="">一个神奇的字符串</a>
+            </div>
+        </form>
+      </div>
+      <div class="copyright">
+        <p>欢迎使用天星教务管理系统!</p>>
+      </div>
+    </section>
+  </div>
+</template>
+
 
 <style scoped>
-/* 单选框组容器：复用原有字段间距样式 */
-.role-selection {
+.remember-me-container {
+  color: white;
   display: flex;
-  justify-content: center;
-  gap: 30px; /* 两个选项的间距 */
-  padding: 0 20px;
+  align-items: center;
+  justify-content: space-between;
 }
-
-/* 单选框选项容器 */
-.role-option {
+/* 整个单选框组件的容器 */
+.custom-radio {
   display: flex;
   align-items: center;
   cursor: pointer;
-  color: #fff; /* 文字颜色与页面白色主题一致 */
-  font-size: 16px; /* 与输入框字体大小匹配 */
+  font-size: 17px;
+  color: #ffffff;
 }
 
-/* 隐藏原生单选框，自定义样式 */
-.role-radio {
-  -webkit-appearance: none;
-  appearance: none;
+/*
+  隐藏原生的 checkbox，我们将用 label 来模拟它的外观
+  但保留它的功能（点击 label 会触发 checkbox 的状态变化）
+*/
+.custom-radio__input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+/* 模拟的单选框外观 */
+.custom-radio__label::before {
+  position: relative;
+  top: 5px;
+  content: '';
+  display: inline-block;
   width: 18px;
   height: 18px;
-  border: 2px solid #e1e1e1; /* 边框颜色与输入框一致 */
-  border-radius: 50%; /* 圆形单选框 */
-  margin-right: 10px; /* 与文字的间距 */
+  border: 2px solid #ccc;
+  border-radius: 50%; /* 圆形 */
+  margin-right: 8px;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+/* 选中状态的样式 */
+.custom-radio__input:checked + .custom-radio__label::before {
+  background-color: #de3d7b; /* 选中后的填充色 */
+  border-color: #ffffff;     /* 选中后的边框色 */
+}
+
+/* 为选中状态添加一个中心点 */
+.custom-radio__input:checked + .custom-radio__label::after {
   position: relative;
-  transition: all 0.3s ease;
-}
-
-/* 选中状态样式：与登录按钮红色主题呼应 */
-.role-radio:checked {
-  border-color: #EA4C89; /* 边框色与按钮一致 */
-  background-color: #fff;
-}
-
-/* 选中时的内部圆点 */
-.role-radio:checked::after {
+  top: -16px;
+  left: 6px;
   content: '';
-  position: absolute;
-  width: 10px;
-  height: 10px;
+  display: block;
+  width: 11px;
+  height: 11px;
+  background-color: white;
   border-radius: 50%;
-  background-color: #EA4C89; /* 圆点颜色与按钮一致 */
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
 }
 
-/* 文字 hover 效果：与页面链接样式统一 */
-.role-text:hover {
-  color: #EA4C89;
-  transition: color 0.3s;
+/* 引入原CSS样式并适配Vue项目路径 */
+.page-container {
+  font-family: 'Noto Sans JP', sans-serif;
 }
 
-/* 提交按钮禁用状态：保持风格统一 */
-.btn:disabled {
-  background: #999;
-  cursor: not-allowed;
-  opacity: 0.8;
-}
-/* reset code */
 html {
   scroll-behavior: smooth;
-}
-
-body,
-html {
-  margin: 0;
-  padding: 0;
-  color: #585858;
 }
 
 * {
@@ -197,43 +193,16 @@ html {
   font-family: 'Noto Sans JP', sans-serif;
 }
 
-/*  wrapper */
-.wrapper {
-  width: 100%;
-  padding-right: 15px;
-  padding-left: 15px;
-  margin-right: auto;
-  margin-left: auto;
-}
-
 @media (min-width: 576px) {
-  .wrapper {
-    max-width: 540px;
-  }
 }
 
 @media (min-width: 768px) {
-  .wrapper {
-    max-width: 720px;
-  }
 }
 
 @media (min-width: 992px) {
-  .wrapper {
-    max-width: 960px;
-  }
 }
 
 @media (min-width: 1200px) {
-  .wrapper {
-    max-width: 1140px;
-  }
-}
-
-/*  /wrapper */
-
-.d-grid {
-  display: grid;
 }
 
 button,
@@ -247,6 +216,7 @@ button,
 .btn,
 select {
   cursor: pointer;
+
 }
 
 a {
@@ -266,12 +236,6 @@ ol {
   padding: 0;
 }
 
-body {
-  background: #f1f1f1;
-  margin: 0;
-  padding: 0;
-}
-
 form,
 fieldset {
   border: 0;
@@ -287,20 +251,8 @@ a:hover {
   clear: both;
 }
 
-/* content */
-
-/*
-  Responsive form elements
-  Flexbox layout
-*/
-
-/*/////////////// GLOBAL STYLES ////////////////////*/
-
-body {
-  font-family: 'Noto Sans JP', sans-serif;
-}
 .main {
-  background: url('@/assets/images/admin.png') no-repeat bottom;
+  background: url(@/assets/images/admin.png) no-repeat bottom;
   background-size: cover;
   -webkit-background-size: cover;
   -moz-background-size: cover;
@@ -314,27 +266,30 @@ body {
   display: grid;
   align-items: center;
 }
+
 .main:before {
   position: absolute;
-  content:'';
-  top:0;
+  content: '';
+  top: 0;
   left: 0;
   bottom: 0;
   right: 0;
   background: rgba(0, 0, 0, 0.6);
   z-index: -1;
 }
+
 .text-center {
   text-align: center;
 }
 
-/*/////////////// FONT STYLES ////////////////////*/
-
 .content-w3ls {
   margin: 2em auto;
   padding: 2em 2em;
+  width: 100%;
+  max-width: 400px;
 }
-.content-w3ls img{
+
+.content-w3ls img {
   margin-bottom: 2em;
   border-radius: 50%;
   -webkit-border-radius: 50%;
@@ -349,17 +304,20 @@ body {
   border-radius: 50%;
   padding: 14px;
 }
+
 .logo h1 a {
   font-size: 42px;
   color: #fff;
   text-transform: capitalize;
   font-weight: 700;
 }
-/*/////////////// FORM STYLES ////////////////////*/
+
 .wthree-field {
-  margin-bottom:14px;
+  margin-bottom: 14px;
 }
+
 .wthree-field input {
+
   padding: 14px 30px;
   font-size: 16px;
   color: #999;
@@ -376,12 +334,12 @@ body {
   -o-border-radius: 35px;
 }
 
-::-webkit-input-placeholder { /* Edge */
+::-webkit-input-placeholder {
   color: #999;
 }
 
-:-ms-input-placeholder { /* Internet Explorer 10-11 */
-  color:  #999;
+:-ms-input-placeholder {
+  color: #999;
 }
 
 ::placeholder {
@@ -396,8 +354,8 @@ body {
   text-transform: uppercase;
   font-family: 'Noto Sans JP', sans-serif;
   font-size: 16px;
-  width:100%;
-  letter-spacing:1px;
+  width: 100%;
+  letter-spacing: 1px;
   outline: none;
   cursor: pointer;
   transition: 0.5s all;
@@ -410,14 +368,77 @@ body {
   -moz-border-radius: 35px;
   -ms-border-radius: 35px;
   -o-border-radius: 35px;
+}
 
-}
 .wthree-field button.btn:hover {
-  background:#de3d7b;
+  background: #de3d7b;
 }
+
+.login-options {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 1em;
+  color: white;
+}
+
+.role-selector {
+  display: flex;
+  gap: 1em;
+  align-items: center;
+}
+
+.role-radio {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.role-label {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  font-size: 16px;
+  color: #ffffff;
+  position: relative;
+  padding-left: 25px;
+}
+
+.role-label::before {
+  position: absolute;
+  content: '';
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  border: 2px solid #ccc;
+  border-radius: 50%;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.role-radio:checked + .role-label::before {
+  background-color: #de3d7b;
+  border-color: #ffffff;
+}
+
+.role-radio:checked + .role-label::after {
+  position: absolute;
+  content: '';
+  left: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 11px;
+  height: 11px;
+  background-color: white;
+  border-radius: 50%;
+}
+
 .login-bottom {
-  margin-top:3em;
+  margin-top: 3em;
 }
+
 .login-bottom a {
   font-size: 16px;
   color: #fff;
@@ -430,45 +451,28 @@ body {
 .copyright {
   padding: 0 20px;
 }
-.copyright p {
 
+.copyright p {
   color: #fff;
   font-size: 16px;
   line-height: 26px;
   text-align: center;
   letter-spacing: 1px;
-
 }
+
 .copyright p a {
   color: #fff;
 }
-.copyright p a:hover,.login-bottom a:hover {
-  color:#EA4C89;
+
+.copyright p a:hover,
+.login-bottom a:hover {
+  color: #EA4C89;
 }
-/* -- Responsive code -- */
-@media screen and (max-width: 1280px) {
-}
-@media screen and (max-width: 1080px) {
-}
-@media screen and (max-width: 900px) {
-}
-@media screen and (max-width: 800px) {
-}
+
 @media screen and (max-width: 768px) {
   .logo h1 a {
     font-size: 30px;
   }
-}
-@media screen and (max-width: 668px) {
-
-}
-@media screen and (max-width: 600px) {
-}
-@media screen and (max-width: 568px) {
-}
-
-@media screen and (max-width: 480px) {
-
 }
 
 @media screen and (max-width: 415px) {
@@ -489,13 +493,4 @@ body {
     letter-spacing: .5px;
   }
 }
-
-@media screen and (max-width: 375px) {
-
-}
-@media screen and (max-width: 320px) {
-
-}
-
-/* -- //Responsive code -- */
 </style>
